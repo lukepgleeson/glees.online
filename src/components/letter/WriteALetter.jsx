@@ -45,7 +45,7 @@ export default function WriteALetter({ onClose }) {
         />
 
         <textarea
-          className="letter-body-textarea"
+          className="letter-body-textarea letter-body"
           maxLength={1000}
           placeholder="Your message..."
           value={form.text}
