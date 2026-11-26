@@ -84,9 +84,10 @@
 
 .snippet-title {
   margin: 0 0 3px 0;
-  font-size: 2.5em;
+  font-size: 1.7em;
   font-weight: bold;
-  line-height: 1.2;
+  line-height: 1.15;
+  overflow-wrap: break-word;
   color: #111;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -100,17 +101,17 @@
 
 .snippet-body {
   margin: 0 0 4px 0;
-  font-size: 2em;
+  font-size: 1.4em;
   line-height: 1.4;
   color: #222;
   display: -webkit-box;
-  -webkit-line-clamp: 6;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
 .snippet-read-more {
-  font-size: 2em;
+  font-size: 1.4em;
   font-style: italic;
   color: #444;
 }
@@ -141,9 +142,9 @@
 /* Hidden measuring column — same dimensions and font as one page */
 .article-measure {
   position: absolute;
-  left: 2.5%;
-  top: 3.5%;
-  width: 45.5%;
+  left: 4.5%;
+  top: 7%;
+  width: 41%;
   visibility: hidden;
   pointer-events: none;
   font-family: 'Georgia', 'Times New Roman', serif;
@@ -154,8 +155,9 @@
 
 .article-col {
   position: absolute;
-  top: 3.5%;
-  height: 93%;
+  /* Kept inside the torn paper edges of NewspaperArticle.png */
+  top: 7%;
+  height: 80%;
   overflow: hidden;
   font-family: 'Georgia', 'Times New Roman', serif;
   font-size: 1vw;
@@ -164,17 +166,25 @@
 }
 
 .article-col-left {
-  left: 2.5%;
-  width: 45.5%;
+  left: 4.5%;
+  width: 41%;
 }
 
 .article-col-right {
-  left: 52%;
-  width: 45.5%;
+  left: 52.5%;
+  width: 41%;
 }
 
 .article-block {
   margin-bottom: 0.8em;
+}
+
+.article-block-li {
+  margin-bottom: 0.2em;
+}
+
+.article-block-li + .article-block:not(.article-block-li) {
+  margin-top: 0.6em;
 }
 
 .article-block > * {
@@ -192,6 +202,29 @@
 .article-block h2 {
   font-size: 1.1em;
   font-weight: bold;
+}
+
+.article-block img {
+  display: block;
+  max-width: 100%;
+  max-height: min(17vw, 30vh);
+  width: auto;
+  height: auto;
+  margin: 0.3em auto;
+  border: 1px solid #333;
+}
+
+.article-block blockquote {
+  border-left: 3px solid #333;
+  padding-left: 0.8em;
+  font-style: italic;
+}
+
+.article-block pre {
+  white-space: pre-wrap;
+  font-size: 0.9em;
+  background: rgba(0, 0, 0, 0.05);
+  padding: 0.4em 0.6em;
 }
 
 .article-block ul,
