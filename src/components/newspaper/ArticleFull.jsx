@@ -2,11 +2,25 @@ import React, { useRef, useState, useLayoutEffect, useEffect, useCallback, useMe
 import ReactMarkdown from 'react-markdown';
 import articleImg from '../../assets/NewspaperArticle.png';
 
+const LIST_ITEM = /^(?:[-*+]|\d+\.)\s/;
+
+// Split list blocks into one block per item so long lists can flow across
+// columns/pages instead of being pushed whole to the next column.
+function splitBlocks(content) {
+  return content
+    .split(/\n\n+/)
+    .filter(b => b.trim())
+    .flatMap(block => {
+      if (!LIST_ITEM.test(block)) return [block];
+      return block.split(/\n(?=(?:[-*+]|\d+\.)\s)/);
+    });
+}
+
+const blockClass = block =>
+  LIST_ITEM.test(block) ? 'article-block article-block-li' : 'article-block';
+
 export default function ArticleFull({ article, onBack }) {
-  const rawBlocks = useMemo(
-    () => article.content.split(/\n\n+/).filter(b => b.trim()),
-    [article.content]
-  );
+  const rawBlocks = useMemo(() => splitBlocks(article.content), [article.content]);
 
   const [pageGroups, setPageGroups] = useState(null);
   const [page, setPage] = useState(0);
@@ -27,10 +41,17 @@ export default function ArticleFull({ article, onBack }) {
 
     children.forEach((child, i) => {
       const style = window.getComputedStyle(child);
-      const marginBottom = parseFloat(style.marginBottom) || 0;
-      const h = child.offsetHeight + marginBottom;
+      const margins = (parseFloat(style.marginTop) || 0) + (parseFloat(style.marginBottom) || 0);
+      const h = child.offsetHeight + margins;
 
-      if (accumulated + h > colH) {
+      // Keep a heading on the same column as the block that follows it
+      let needed = h;
+      const next = children[i + 1];
+      if (next && /^#{1,6}\s/.test(rawBlocks[i].trim())) {
+        needed += next.offsetHeight + (parseFloat(window.getComputedStyle(next).marginBottom) || 0);
+      }
+
+      if (accumulated + needed > colH && accumulated > 0) {
         col++;
         accumulated = 0;
         if (col >= 2) {
@@ -57,6 +78,8 @@ export default function ArticleFull({ article, onBack }) {
   useEffect(() => {
     const ro = new ResizeObserver(buildPages);
     if (colRef.current) ro.observe(colRef.current);
+    // Images load after first measure; re-paginate once they have real height
+    if (measureRef.current) ro.observe(measureRef.current);
     return () => ro.disconnect();
   }, [buildPages]);
 
@@ -70,7 +93,7 @@ export default function ArticleFull({ article, onBack }) {
         {/* Hidden measuring column — same width and font as one page */}
         <div className="article-measure" ref={measureRef}>
           {rawBlocks.map((block, i) => (
-            <div key={i} className="article-block">
+            <div key={i} className={blockClass(block)}>
               <ReactMarkdown>{block}</ReactMarkdown>
             </div>
           ))}
@@ -79,7 +102,7 @@ export default function ArticleFull({ article, onBack }) {
         {/* Left page */}
         <div className="article-col article-col-left" ref={colRef}>
           {pageGroups?.[page]?.[0]?.map((block, i) => (
-            <div key={i} className="article-block">
+            <div key={i} className={blockClass(block)}>
               <ReactMarkdown>{block}</ReactMarkdown>
             </div>
           ))}
@@ -88,7 +111,7 @@ export default function ArticleFull({ article, onBack }) {
         {/* Right page */}
         <div className="article-col article-col-right">
           {pageGroups?.[page]?.[1]?.map((block, i) => (
-            <div key={i} className="article-block">
+            <div key={i} className={blockClass(block)}>
               <ReactMarkdown>{block}</ReactMarkdown>
             </div>
           ))}
